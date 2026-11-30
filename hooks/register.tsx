@@ -905,8 +905,8 @@ export const register: Register = on => {
     const marksOf = (agent: Agent) => hooks.map((hook, index) => ({ hook, index })).filter(m => ownerOf(m.hook, all) === agent.id)
     // Where no Svg is drawn (the terminal) a hook marker is a one-cell stripe,
     // red for a block and purple for a message.
-    const stripe = (mark: Mark) => (
-      <Box key={`mark-${mark.index}`} width={1} height={1} backgroundColor={mark.hook.kind === 'blocked' ? 'error' : 'remember'} />
+    const stripe = (mark: Mark, lit: { scope: string }) => (
+      <Box key={`mark-${mark.index}`} width={1} height={1} backgroundColor={mark.hook.kind === 'blocked' ? 'error' : 'remember'} hover={lit} />
     )
 
     // Only the terminal has a main view to switch: the desktop answers "no main
@@ -1036,9 +1036,12 @@ export const register: Register = on => {
             const status = statusOf(agent, t)
             const marks = marksOf(agent)
             const indent = isSideAgent(agent) ? 2 : 0
+            // A keyed Box takes the hover for what is beneath it, so the row's highlight
+            // reaches the pointer on any part of it only as a group every keyed Box joins.
+            const lit = { scope: `row:${agent.id}`.slice(0, 64) }
             const line = (
-              <Box key={`agent-${agent.id}`} flexDirection="row" gap={1} hover={{ backgroundColor: ROW_HOVER }}>
-                <Box key={`label-${agent.id}`} width={labelColumns} flexDirection="row" gap={1}>
+              <Box key={`agent-${agent.id}`} flexDirection="row" gap={1} hover={{ ...lit, backgroundColor: ROW_HOVER }}>
+                <Box key={`label-${agent.id}`} width={labelColumns} flexDirection="row" gap={1} hover={lit}>
                   {indent > 0 && <Text dimColor>└</Text>}
                   <Text color={STATUS_THEME[status]}>●</Text>
                   <Button key={agent.id} plain onPress={() => choose(agent.id)}>
@@ -1056,7 +1059,7 @@ export const register: Register = on => {
                   )}
                 </Box>
                 {Svg ? (
-                  <Box key={`track-${agent.id}`} width={trackColumns} height={1}>
+                  <Box key={`track-${agent.id}`} width={trackColumns} height={1} hover={lit}>
                     {(() => {
                       const drawn = layered(
                         `${e.surface}:${trackColumns}:${agent.id}`,
@@ -1071,7 +1074,7 @@ export const register: Register = on => {
                       isSettling ||= drawn.isSettling
                       // Later layers draw on top: the old track covers the new one while it loads.
                       return drawn.sources.map(source => (
-                        <Box key={`${agent.id}-${sourceKey(source)}`} position="absolute" top={0} left={0}>
+                        <Box key={`${agent.id}-${sourceKey(source)}`} position="absolute" top={0} left={0} hover={lit}>
                           <Svg source={source} alt={`${agent.description}: ${status}`} width={trackColumns * CELL_PX} height={20} isInteractive />
                         </Box>
                       ))
@@ -1081,16 +1084,16 @@ export const register: Register = on => {
                   <Box flexDirection="row" width={trackColumns}>
                     {inCells(track(agent, marks, t0, t1, t), trackColumns).map((piece, i) =>
                       piece.kind === 'mark' ? (
-                        stripe(piece)
+                        stripe(piece, lit)
                       ) : piece.kind === 'bar' ? (
-                        <Box key={`${agent.id}-${i}`} width={piece.cells} height={1} flexDirection="row" backgroundColor={STATUS_THEME[status]}>
+                        <Box key={`${agent.id}-${i}`} width={piece.cells} height={1} flexDirection="row" backgroundColor={STATUS_THEME[status]} hover={lit}>
                           {piece.marks.map((mark, j) => [
-                            <Box key={`${agent.id}-${i}-lead-${j}`} width={mark.offset - (piece.marks[j - 1]?.offset ?? -1) - 1} />,
-                            stripe(mark),
+                            <Box key={`${agent.id}-${i}-lead-${j}`} width={mark.offset - (piece.marks[j - 1]?.offset ?? -1) - 1} hover={lit} />,
+                            stripe(mark, lit),
                           ])}
                         </Box>
                       ) : (
-                        <Box key={`${agent.id}-${i}`} width={piece.cells} height={1} />
+                        <Box key={`${agent.id}-${i}`} width={piece.cells} height={1} hover={lit} />
                       ),
                     )}
                   </Box>
