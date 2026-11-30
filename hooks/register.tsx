@@ -32,7 +32,9 @@ const RUNNING_WINDOW = 120_000 // unfinished and active this recently: Running
 const STALL_AFTER = 600_000 // unfinished and silent this long: Stalled
 const ATTENTION_WINDOW = 15 * 60_000 // hook blocks this recent count as needing attention
 const ASK_GRACE = 10_000 // a permission ask unsettled this long is waiting on a person, not the classifier
-const ROW_HOVER = 'subtle' // the background of the agent row under the pointer
+// The background of the agent row under the pointer. The theme's subtle grey is
+// dark on the desktop's light theme; a translucent grey there suits light and dark.
+const rowHover = (surface: string) => (surface === 'terminal' ? 'subtle' : '#8080801f')
 
 const KEEP_HOOKS = 200
 const SHOWN_ROWS = 30
@@ -1040,7 +1042,7 @@ export const register: Register = on => {
             // reaches the pointer on any part of it only as a group every keyed Box joins.
             const lit = { scope: `row:${agent.id}`.slice(0, 64) }
             const line = (
-              <Box key={`agent-${agent.id}`} flexDirection="row" gap={1} hover={{ ...lit, backgroundColor: ROW_HOVER }}>
+              <Box key={`agent-${agent.id}`} flexDirection="row" gap={1} hover={{ ...lit, backgroundColor: rowHover(e.surface) }}>
                 <Box key={`label-${agent.id}`} width={labelColumns} flexDirection="row" gap={1} hover={lit}>
                   {indent > 0 && <Text dimColor>└</Text>}
                   <Text color={STATUS_THEME[status]}>●</Text>
@@ -1049,12 +1051,15 @@ export const register: Register = on => {
                   </Button>
                   {/* A cut name shows whole on hover, over the name itself; the card has its
                       own Button, as it covers the name's. It shows only while the row is
-                      hovered, so it takes the row's highlight and hides what is under it. */}
+                      hovered: inverseText, the theme's background, hides what is under it,
+                      and the row's highlight over that matches the lit row. */}
                   {shortLabel(agent.description, indent) !== agent.description && (
-                    <Box position="absolute" top={0} left={2 + indent} display="none" hover={{ display: 'flex' }} backgroundColor={ROW_HOVER}>
-                      <Button key={`${agent.id}-full`} plain onPress={() => choose(agent.id)}>
-                        <Text bold={agent.id === chosen}>{agent.description}</Text>
-                      </Button>
+                    <Box position="absolute" top={0} left={2 + indent} display="none" hover={{ display: 'flex' }} backgroundColor="inverseText">
+                      <Box backgroundColor={rowHover(e.surface)}>
+                        <Button key={`${agent.id}-full`} plain onPress={() => choose(agent.id)}>
+                          <Text bold={agent.id === chosen}>{agent.description}</Text>
+                        </Button>
+                      </Box>
                     </Box>
                   )}
                 </Box>

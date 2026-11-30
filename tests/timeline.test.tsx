@@ -56,7 +56,7 @@ test("a subagent's row, its calls, its result and a hook block, on every surface
     // hover group. `find` leaves out `hover`; a Box's description, a child of its parent, keeps it.
     const boxes = (await ui.findAll({ type: 'Box' })).flatMap(box => box.children as { props?: { key?: string }; hover?: unknown }[])
     const hoverOf = (key: string) => boxes.find(child => child?.props?.key === key)?.hover
-    expect(hoverOf('agent-a1'), surface).toEqual({ scope: 'row:a1', backgroundColor: 'subtle' })
+    expect(hoverOf('agent-a1'), surface).toEqual({ scope: 'row:a1', backgroundColor: surface === 'terminal' ? 'subtle' : '#8080801f' })
     expect(hoverOf('label-a1'), surface).toEqual({ scope: 'row:a1' })
     if (surface === 'terminal') expect(hoverOf('mark-0'), surface).toEqual({ scope: 'row:a1' })
     else expect(hoverOf('track-a1'), surface).toEqual({ scope: 'row:a1' })
