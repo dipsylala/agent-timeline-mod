@@ -52,6 +52,11 @@ test("a subagent's row, its calls, its result and a hook block, on every surface
     expect((await ui.find({ type: 'Text', text: /^1 agent/ }))?.text).toBe('1 agent')
     expect(await ui.find({ type: 'Text', text: /● 1 done/ })).toBeDefined()
     expect((await ui.find({ key: 'a1' }))?.text).toBe('Survey repo')
+    // The whole row lights under the pointer. `find` leaves out `hover`; the row's description, a child of its parent, keeps it.
+    const row = (await ui.findAll({ type: 'Box' }))
+      .flatMap(box => box.children as { props?: { key?: string }; hover?: unknown }[])
+      .find(child => child?.props?.key === 'agent-a1')
+    expect(row?.hover, surface).toEqual({ backgroundColor: 'subtle' })
     // The track is an Svg where the surface draws one, else cells with the block's stripe.
     if (surface === 'terminal') expect(await ui.find({ key: 'mark-0' }), surface).toBeDefined()
     else expect(await ui.find({ type: 'Svg' }), surface).toBeDefined()
